@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WIZON | خيارك الأول</title>
+  <style>
+    :root {
+      --bg: #0b0d13; --card: #131722; --border: #23293a;
+      --text: #f3f4f6; --muted: #9ca3af; --accent: #7c3aed;
+      --accent-2: #06b6d4; --success: #10b981; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    header { position: sticky; top: 0; z-index: 40; background: rgba(11,13,19,.95); border-bottom: 1px solid var(--border); padding: 12px 20px; }
+    .nav { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 10px; background: #080a0f; border: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; }
+    .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+
+    .admin-btn { background: #181e2e; color: #e5e7eb; border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: .88rem; }
+    .cart-btn { background: linear-gradient(135deg, var(--accent), #5b21b6); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .cart-badge { background: #fff; color: #4c1d95; padding: 1px 8px; border-radius: 999px; font-size: .82rem; font-weight: 900; }
+
+    .hero { max-width: 1180px; margin: 18px auto; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--card); }
+    .hero-visual { height: 210px; display: grid; place-items: center; position: relative; background: radial-gradient(circle at 75% 30%, rgba(124,58,237,.35), transparent 50%), radial-gradient(circle at 20% 70%, rgba(6,182,212,.22), transparent 50%), #101420; }
+    .hero-visual img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-bar { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .wa-link { background: var(--success); color: #052e16; text-decoration: none; padding: 9px 16px; border-radius: 10px; font-weight: 800; font-size: .9rem; }
+
+    .tabs, .sub-tabs { max-width: 1180px; margin: 0 auto 14px; padding: 0 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .sub-tabs { display: none; margin-bottom: 18px; }
+    .sub-tabs.show { display: flex; }
+
+    .tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .sub-tab { background: #161b29; color: #cbd5e1; border: 1px solid var(--border); padding: 6px 13px; border-radius: 8px; cursor: pointer; font-size: .84rem; font-weight: 600; }
+    .sub-tab.active { background: var(--accent-2); color: #082f49; border-color: var(--accent-2); font-weight: 800; }
+
+    .grid { max-width: 1180px; margin: 0 auto 45px; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .thumb { height: 170px; background: #0e121c; border-bottom: 1px solid var(--border); display: grid; place-items: center; position: relative; overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .stock-tag { position: absolute; top: 8px; left: 8px; background: rgba(11,13,19,.86); border: 1px solid var(--border); color: #e5e7eb; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 700; }
+    .stock-tag.out { border-color: var(--danger); color: #fca5a5; }
+    .card-b { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .price { color: var(--accent-2); font-weight: 900; font-size: 1.08rem; }
+    .add-btn { margin-top: auto; width: 100%; background: #fff; color: #0b0d13; border: none; padding: 10px; border-radius: 9px; font-weight: 800; cursor: pointer; font-size: .9rem; }
+    .add-btn:disabled { background: #262c3d; color: #9ca3af; cursor: not-allowed; }
+
+    .box { max-width: 720px; margin: 0 auto 45px; padding: 22px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; display: none; }
+    .box.show { display: block; }
+    .box input, .box textarea, .box select { width: 100%; margin: 6px 0 12px; padding: 10px; border-radius: 9px; border: 1px solid var(--border); background: #0c0f16; color: var(--text); }
+
+    /* Cart Drawer */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; z-index: 90; }
+    .overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: 0; height: 100%; width: min(395px, 100%); background: #121622; border-right: 1px solid var(--border); z-index: 100; transform: translateX(-100%); transition: .25s; display: flex; flex-direction: column; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-h { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .close-btn { background: transparent; border: 1px solid var(--border); color: #fff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+    .cart-list { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .cart-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .qty { display: flex; align-items: center; gap: 6px; }
+    .qty button { width: 25px; height: 25px; border-radius: 6px; border: 1px solid var(--border); background: #0b0d13; color: #fff; cursor: pointer; }
+    .drawer-f { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .checkout-btn { background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+
+    .order-box { background: #0d1b18; border: 1px solid var(--success); border-radius: 12px; padding: 14px; display: none; flex-direction: column; gap: 8px; }
+    .order-box.show { display: flex; }
+    .order-code { font-size: 1.2rem; font-weight: 900; color: #34d399; }
+
+    /* Admin Modal */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; place-items: center; z-index: 150; padding: 16px; }
+    .modal.open { display: grid; }
+    .modal-card { width: min(860px, 100%); max-height: 88vh; overflow-y: auto; background: #131722; border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .admin-tabs { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+    .admin-tab { background: #0c1018; color: var(--muted); border: 1px solid var(--border); padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 700; }
+    .admin-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .stat { background: #0c1018; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-weight: 800; color: var(--accent-2); }
+    .order-item { background: #0d111a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .admin-input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid var(--border); background: #0b0e15; color: #fff; margin: 10px 0; }
+    .danger-btn { background: #7f1d1d; color: #fecaca; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+    .secondary-btn { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+    .edit-row { display: grid; grid-template-columns: 1.5fr 105px 95px 1.4fr auto; gap: 8px; align-items: center; background: #0d111a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .edit-row input { width: 100%; padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border); background: #090c12; color: #fff; font-size: .84rem; }
+    .img-tools { display: flex; gap: 4px; margin-top: 4px; }
+    .file-lbl { background: #1f2937; color: #e5e7eb; border: 1px solid var(--border); padding: 4px 7px; border-radius: 6px; font-size: .72rem; cursor: pointer; text-align: center; flex: 1; }
+    @media (max-width: 720px) { .edit-row { grid-template-columns: 1fr 1fr; } }
+
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; opacity: 0; transition: .25s; z-index: 200; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(-4px); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand" onclick="setTab('الكل')">
+        <div class="brand-mark">
+          <img id="logoImg" src="" alt="WIZON" style="display:none" onload="this.style.display='block';this.nextElementSibling.style.display='none'" onerror="this.style.display='none'" />
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 5L8 19L12 9L16 19L21 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><strong>WIZON</strong><div style="font-size:.75rem;color:var(--accent-2)">خيارك الأول</div></div>
+      </div>
+      <div class="nav-actions">
+        <button class="admin-btn" onclick="openAdmin()">لوحة صاحب المتجر</button>
+        <button class="cart-btn" onclick="toggleCart(true)">سلة الشراء <span class="cart-badge" id="cartCount">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-visual">
+      <img id="bannerImg" src="" alt="بنر WIZON" style="display:none" onload="this.style.display='block';this.nextElementSibling.style.display='none'" onerror="this.style.display='none'" />
+      <div style="text-align:center">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none"><path d="M3 5L8 19L12 9L16 19L21 5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div style="font-size:1.8rem;font-weight:900;letter-spacing:4px">WIZON</div>
+        <div style="color:var(--accent-2);font-weight:700">خيارك الأول</div>
+      </div>
+    </div>
+    <div class="hero-bar">
+      <div><h2>متجر WIZON</h2><p style="color:var(--muted);font-size:.9rem">أضف للسلة، وبعد إتمام الطلب يطلع رقمك (WI 1...) ويتوجه للواتساب تلقائياً.</p></div>
+      <a class="wa-link" href="https://wa.me/966574336011" target="_blank">واتساب: 0574336011</a>
+    </div>
+  </section>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-t="الكل">الكل</button>
+    <button class="tab" data-t="نيترو">نيترو ديسكورد</button>
+    <button class="tab" data-t="قطع البي سي">قطع البي سي</button>
+    <button class="tab" data-t="زينات">زينات البي سي</button>
+    <button class="tab" data-t="اعرض">اعرض جهازك (25 ريال)</button>
+  </div>
+
+  <div class="sub-tabs" id="pcSubTabs">
+    <button class="sub-tab active" data-s="الكل">جميع القطع</button>
+    <button class="sub-tab" data-s="كروت شاشة">كروت شاشة</button>
+    <button class="sub-tab" data-s="معالجات">معالجات</button>
+    <button class="sub-tab" data-s="رامات">رامات</button>
+    <button class="sub-tab" data-s="مذربورد">مذربورد</button>
+    <button class="sub-tab" data-s="تخزين SSD">تخزين SSD</button>
+    <button class="sub-tab" data-s="باور سبلاي">باور سبلاي</button>
+    <button class="sub-tab" data-s="كيسات وتبريد">كيسات وتبريد</button>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="box" id="sellBox">
+    <h3>اعرض جهازك — رسوم العرض 25 ريال</h3>
+    <select id="sType"><option>بي سي كامل</option><option>لابتوب</option><option>كرت شاشة</option></select>
+    <input id="sPrice" placeholder="السعر المطلوب (ريال)" />
+    <textarea id="sSpecs" rows="3" placeholder="المواصفات والحالة والمدينة"></textarea>
+    <button class="add-btn" onclick="addListingToCart()">إضافة رسوم العرض (25 ريال) إلى السلة</button>
+  </section>
+
+  <!-- سلة الشراء -->
+  <div class="overlay" id="overlay" onclick="toggleCart(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-h">
+      <strong>سلة الشراء</strong>
+      <button class="close-btn" onclick="toggleCart(false)">✕</button>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="drawer-f">
+      <div style="display:flex;justify-content:space-between;font-weight:900">
+        <span>الإجمالي:</span>
+        <span id="cartTotal">0 ريال</span>
+      </div>
+      <button class="checkout-btn" onclick="completeOrder()">إتمام الطلب والتوجه للواتساب</button>
+
+      <div class="order-box" id="orderBox">
+        <div style="font-size:.85rem;color:#d1fae5">تم إصدار رقم طلبك:</div>
+        <div class="order-code" id="orderIdText">-</div>
+        <div style="font-size:.83rem;color:#a7f3d0">إذا ما فتح الواتساب تلقائياً، اضغط الزر بالأسفل:</div>
+        <a class="wa-link" id="orderWaLink" href="#" target="_blank" style="text-align:center">فتح واتساب 0574336011</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- لوحة صاحب المتجر -->
+  <div class="modal" id="adminModal" onclick="if(event.target===this)closeAdmin()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>لوحة صاحب المتجر (WIZON)</h3>
+        <button class="close-btn" onclick="closeAdmin()">✕</button>
+      </div>
+
+      <div id="adminLogin">
+        <p style="color:var(--muted);font-size:.88rem;margin-top:8px">أدخل رمز الدخول الخاص بصاحب المتجر:</p>
+        <input type="password" id="adminPass" class="admin-input" placeholder="الرمز السري" />
+        <button class="checkout-btn" onclick="loginAdmin()">دخول</button>
+      </div>
+
+      <div id="adminPanel" style="display:none">
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab('orders', this)">الطلبات</button>
+          <button class="admin-tab" onclick="switchAdminTab('catalog', this)">تعديل الأسعار والصور والكميات</button>
+        </div>
+
+        <div id="adminOrdersView">
+          <div class="stats">
+            <div class="stat" id="statCount">عدد الطلبات: 0</div>
+            <div class="stat" id="statSum">مجموع الطلبات: 0 ريال</div>
+          </div>
+          <div id="adminOrders"></div>
+          <button class="danger-btn" onclick="clearOrders()">مسح سجل الطلبات</button>
+        </div>
+
+        <div id="adminCatalogView" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <span style="color:var(--muted);font-size:.85rem">غيّر السعر، الكمية، أو رابط/ملف الصورة ثم اضغط حفظ.</span>
+            <button class="secondary-btn" onclick="resetCatalog()">استعادة الافتراضي</button>
+          </div>
+          <div id="catalogEditor"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">تمت الإضافة إلى السلة</div>
+
+  <script>
+    const WA = "966574336011";
+    const ADMIN_PASS = "Albaraqwe32";
+    const MEDIA = { logo: "", banner: "", nitro3: "" };
+    if (MEDIA.logo) document.getElementById("logoImg").src = MEDIA.logo;
+    if (MEDIA.banner) document.getElementById("bannerImg").src = MEDIA.banner;
+
+    const SVG_ART = {
+      nitro: `<svg width="110" height="84" viewBox="0 0 110 84"><rect x="10" y="10" width="90" height="64" rx="12" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="2"/><polygon points="55,18 70,34 55,62 40,34" fill="#a78bfa"/><text x="55" y="71" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">DISCORD NITRO</text></svg>`,
+      gpu: `<svg width="124" height="82" viewBox="0 0 124 82"><rect x="10" y="18" width="104" height="46" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><circle cx="43" cy="41" r="14" fill="#0f172a" stroke="#7c3aed" stroke-width="2.5"/><circle cx="81" cy="41" r="14" fill="#0f172a" stroke="#06b6d4" stroke-width="2.5"/></svg>`,
+      cpu: `<svg width="104" height="84" viewBox="0 0 104 84"><rect x="24" y="14" width="56" height="56" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/><text x="52" y="46" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">CPU</text></svg>`,
+      ram: `<svg width="124" height="82" viewBox="0 0 124 82"><rect x="12" y="25" width="100" height="30" rx="5" fill="#1e1b4b" stroke="#06b6d4" stroke-width="2"/></svg>`,
+      mobo: `<svg width="104" height="84" viewBox="0 0 104 84"><rect x="20" y="10" width="64" height="64" rx="6" fill="#111827" stroke="#6366f1" stroke-width="2"/></svg>`,
+      ssd: `<svg width="124" height="82" viewBox="0 0 124 82"><rect x="16" y="28" width="92" height="24" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="2"/><text x="62" y="43" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">NVMe SSD</text></svg>`,
+      psu: `<svg width="110" height="82" viewBox="0 0 110 82"><rect x="18" y="16" width="74" height="50" rx="7" fill="#18181b" stroke="#f59e0b" stroke-width="2"/></svg>`,
+      caseCool: `<svg width="104" height="84" viewBox="0 0 104 84"><rect x="24" y="10" width="56" height="64" rx="8" fill="#0f172a" stroke="#06b6d4" stroke-width="2"/></svg>`,
+      rgb: `<svg width="124" height="82" viewBox="0 0 124 82"><path d="M14 54 Q 40 16, 62 44 T 110 26" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ec4899"/><stop offset="50%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs></svg>`
+    };
+
+    const DEFAULT_ITEMS = [
+      { id: 1, n: "نيترو ديسكورد - شهر", t: "نيترو", p: 17, qty: 20, img: MEDIA.nitro3, svg: SVG_ART.nitro, d: "تسليم سريع" },
+      { id: 2, n: "نيترو ديسكورد - 3 أشهر", t: "نيترو", p: 31, qty: 20, img: MEDIA.nitro3, svg: SVG_ART.nitro, d: "الأكثر طلباً" },
+      { id: 3, n: "بوست سيرفر (2 بوست)", t: "نيترو", p: 12, qty: 30, img: MEDIA.nitro3, svg: SVG_ART.nitro, d: "رفع مستوى السيرفر" },
+      { id: 4, n: "RTX 4060 8GB", t: "قطع البي سي", s: "كروت شاشة", p: 1799, qty: 5, img: "", svg: SVG_ART.gpu, d: "تأكيد توفر قبل التحويل" },
+      { id: 5, n: "RX 7800 XT 16GB", t: "قطع البي سي", s: "كروت شاشة", p: 2499, qty: 4, img: "", svg: SVG_ART.gpu, d: "أداء ممتاز لـ 1440p" },
+      { id: 6, n: "RTX 4070 Super 12GB", t: "قطع البي سي", s: "كروت شاشة", p: 3340, qty: 3, img: "", svg: SVG_ART.gpu, d: "قوة عالية للألعاب والبث" },
+      { id: 7, n: "RTX 4080 Super 16GB", t: "قطع البي سي", s: "كروت شاشة", p: 5629, qty: 2, img: "", svg: SVG_ART.gpu, d: "فئة عليا 4K" },
+      { id: 10, n: "Intel Core i5-14400F", t: "قطع البي سي", s: "معالجات", p: 790, qty: 6, img: "", svg: SVG_ART.cpu, d: "10 أنوية للتجميعات المتوسطة" },
+      { id: 11, n: "Intel Core i7-14700K", t: "قطع البي سي", s: "معالجات", p: 1620, qty: 4, img: "", svg: SVG_ART.cpu, d: "20 نواة للألعاب والمونتاج" },
+      { id: 12, n: "AMD Ryzen 5 7600X", t: "قطع البي سي", s: "معالجات", p: 880, qty: 6, img: "", svg: SVG_ART.cpu, d: "منصة AM5 سريعة" },
+      { id: 13, n: "AMD Ryzen 7 7800X3D", t: "قطع البي سي", s: "معالجات", p: 1750, qty: 4, img: "", svg: SVG_ART.cpu, d: "أداء عالٍ جداً للألعاب" },
+      { id: 20, n: "رامات 16GB DDR4 3600MHz RGB", t: "قطع البي سي", s: "رامات", p: 210, qty: 10, img: "", svg: SVG_ART.ram, d: "2x8GB" },
+      { id: 21, n: "رامات 32GB DDR5 6000MHz RGB", t: "قطع البي سي", s: "رامات", p: 470, qty: 8, img: "", svg: SVG_ART.ram, d: "2x16GB" },
+      { id: 30, n: "مذربورد B760 WiFi DDR5", t: "قطع البي سي", s: "مذربورد", p: 690, qty: 5, img: "", svg: SVG_ART.mobo, d: "إنتل" },
+      { id: 31, n: "مذربورد B650 WiFi AM5", t: "قطع البي سي", s: "مذربورد", p: 740, qty: 5, img: "", svg: SVG_ART.mobo, d: "رايزن" },
+      { id: 40, n: "NVMe M.2 Gen4 1TB", t: "قطع البي سي", s: "تخزين SSD", p: 285, qty: 10, img: "", svg: SVG_ART.ssd, d: "سرعة عالية" },
+      { id: 41, n: "NVMe M.2 Gen4 2TB", t: "قطع البي سي", s: "تخزين SSD", p: 520, qty: 7, img: "", svg: SVG_ART.ssd, d: "سعة كبيرة" },
+      { id: 50, n: "باور سبلاي 650W 80+ Bronze", t: "قطع البي سي", s: "باور سبلاي", p: 260, qty: 8, img: "", svg: SVG_ART.psu, d: "مضمون" },
+      { id: 51, n: "باور سبلاي 850W 80+ Gold", t: "قطع البي سي", s: "باور سبلاي", p: 490, qty: 6, img: "", svg: SVG_ART.psu, d: "كفاءة عالية" },
+      { id: 60, n: "كيس Mid-Tower + 4 مراوح RGB", t: "قطع البي سي", s: "كيسات وتبريد", p: 295, qty: 6, img: "", svg: SVG_ART.caseCool, d: "تهوية ممتازة" },
+      { id: 61, n: "مبرد مائي AIO 360mm RGB", t: "قطع البي سي", s: "كيسات وتبريد", p: 410, qty: 5, img: "", svg: SVG_ART.caseCool, d: "تبريد قوي" },
+      { id: 70, n: "شريط RGB داخل الكيس", t: "زينات", p: 22, qty: 15, img: "", svg: SVG_ART.rgb, d: "سعر السوق + 11 ريال" },
+      { id: 71, n: "لوحات Hexagon RGB (6 قطع)", t: "زينات", p: 161, qty: 9, img: "", svg: SVG_ART.rgb, d: "سعر السوق + 11 ريال" }
+    ];
+
+    const ORDERS_KEY = "wizon_orders_v1";
+    const CATALOG_KEY = "wizon_catalog_v1";
+
+    function loadCatalog() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CATALOG_KEY));
+        if (!Array.isArray(saved) || !saved.length) return structuredClone(DEFAULT_ITEMS);
+        return DEFAULT_ITEMS.map(def => {
+          const found = saved.find(s => s.id === def.id);
+          return found ? { ...def, p: Number(found.p ?? def.p), qty: Number(found.qty ?? def.qty), img: found.img ?? def.img } : def;
+        });
+      } catch {
+        return structuredClone(DEFAULT_ITEMS);
+      }
+    }
+    function saveCatalog(list) {
+      const compact = list.map(x => ({ id: x.id, p: x.p, qty: x.qty, img: x.img || "" }));
+      localStorage.setItem(CATALOG_KEY, JSON.stringify(compact));
+    }
+    function loadOrders() {
+      try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]"); } catch { return []; }
+    }
+    function saveOrders(list) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
+    }
+
+    let ITEMS = loadCatalog();
+    let tab = "الكل", sub = "الكل", cart = [];
+
+    function setTab(nextTab) {
+      tab = nextTab; sub = "الكل";
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === tab));
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.toggle("active", b.dataset.s === "الكل"));
+      const isSell = tab === "اعرض";
+      document.getElementById("pcSubTabs").classList.toggle("show", tab === "قطع البي سي");
+      document.getElementById("sellBox").classList.toggle("show", isSell);
+      document.getElementById("grid").style.display = isSell ? "none" : "grid";
+      if (!isSell) draw();
+    }
+
+    function draw() {
+      const list = ITEMS.filter(x => (tab === "الكل" || x.t === tab) && (tab !== "قطع البي سي" || sub === "الكل" || x.s === sub));
+      document.getElementById("grid").innerHTML = list.map(x => {
+        const out = x.qty <= 0;
+        return `
+          <div class="card">
+            <div class="thumb">
+              <span class="stock-tag ${out ? "out" : ""}">${out ? "نفذت الكمية" : `المتوفر: ${x.qty}`}</span>
+              ${x.img ? `<img src="${x.img}" alt="${x.n}" onerror="this.remove()">` : x.svg}
+            </div>
+            <div class="card-b">
+              <strong>${x.n}</strong>
+              <span style="color:var(--muted);font-size:.84rem">${x.d}</span>
+              <span class="price">${x.p} ريال</span>
+              <button class="add-btn" ${out ? "disabled" : ""} onclick="addToCart(${x.id})">${out ? "نفذت الكمية" : "إضافة إلى السلة"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToCart(id) {
+      const prod = ITEMS.find(x => x.id === id);
+      if (!prod || prod.qty <= 0) return toast("الكمية غير متوفرة");
+      const found = cart.find(c => c.id === id && !c.note);
+      const currentQty = found ? found.qty : 0;
+      if (currentQty + 1 > prod.qty) return toast("وصلت للحد الأقصى للمتوفر");
+      if (found) found.qty++;
+      else cart.push({ id: prod.id, n: prod.n, p: prod.p, qty: 1, note: "" });
+      renderCart(); toast("تمت الإضافة إلى السلة ✓");
+    }
+
+    function addListingToCart() {
+      const note = `عرض جهاز (${sType.value} | مطلوب: ${sPrice.value || "-"} ريال | ${sSpecs.value || "-"})`;
+      cart.push({ id: Date.now(), n: "رسوم عرض جهاز (WIZON)", p: 25, qty: 1, note, isListing: true });
+      renderCart(); toggleCart(true); toast("تمت إضافة رسوم العرض (25 ريال)");
+    }
+
+    function changeQty(i, d) {
+      const item = cart[i];
+      if (!item) return;
+      const nextQty = item.qty + d;
+      if (nextQty <= 0) cart.splice(i, 1);
+      else {
+        const prod = ITEMS.find(x => x.id === item.id);
+        if (prod && !item.isListing && nextQty > prod.qty) return toast("الكمية أكبر من المتوفر");
+        item.qty = nextQty;
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cartTotal").textContent = `${cart.reduce((s, i) => s + i.p * i.qty, 0)} ريال`;
+      const list = document.getElementById("cartList");
+      if (!cart.length) return list.innerHTML = `<p style="color:var(--muted);text-align:center;margin-top:36px">السلة فارغة</p>`;
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="cart-row">
+          <div>
+            <div style="font-weight:700;font-size:.9rem">${item.n}</div>
+            ${item.note ? `<div style="color:var(--muted);font-size:.76rem">${item.note}</div>` : ""}
+            <div style="color:var(--accent-2);font-size:.82rem">${item.p * item.qty} ريال</div>
+          </div>
+          <div class="qty">
+            <button onclick="changeQty(${idx},-1)">-</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty(${idx},1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function completeOrder() {
+      if (!cart.length) return toast("أضف منتجاً للسلة أولاً");
+      const orders = loadOrders();
+      const nextNum = orders.length ? Math.max(...orders.map(o => o.num || 0)) + 1 : 1;
+      const code = `WI ${nextNum}`;
+      const total = cart.reduce((s, i) => s + i.p * i.qty, 0);
+      const itemsCopy = cart.map(i => ({ id: i.id, n: i.n, qty: i.qty, p: i.p, note: i.note, isListing: i.isListing }));
+
+      itemsCopy.forEach(ci => {
+        if (ci.isListing) return;
+        const prod = ITEMS.find(x => x.id === ci.id);
+        if (prod) prod.qty = Math.max(0, prod.qty - ci.qty);
+      });
+      saveCatalog(ITEMS);
+      draw();
+
+      orders.unshift({ num: nextNum, code, total, items: itemsCopy, time: new Date().toLocaleString("ar-SA") });
+      saveOrders(orders);
+
+      const lines = itemsCopy.map(i => `- ${i.n} × ${i.qty} = ${i.p * i.qty} ريال${i.note ? " (" + i.note + ")" : ""}`);
+      const msg = `السلام عليكم، رقم طلبي في متجر WIZON هو: ${code}\n\nالطلبات:\n${lines.join("\n")}\n\nالإجمالي: ${total} ريال`;
+      const waUrl = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+
+      document.getElementById("orderIdText").textContent = code;
+      document.getElementById("orderWaLink").href = waUrl;
+      document.getElementById("orderBox").classList.add("show");
+
+      cart = [];
+      renderCart();
+      window.open(waUrl, "_blank");
+    }
+
+    function openAdmin() { document.getElementById("adminModal").classList.add("open"); }
+    function closeAdmin() { document.getElementById("adminModal").classList.remove("open"); }
+    function loginAdmin() {
+      if (document.getElementById("adminPass").value !== ADMIN_PASS) return toast("الرمز غير صحيح");
+      document.getElementById("adminLogin").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+      renderAdminOrders();
+      renderCatalogEditor();
+    }
+    function switchAdminTab(name, btn) {
+      document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("adminOrdersView").style.display = name === "orders" ? "block" : "none";
+      document.getElementById("adminCatalogView").style.display = name === "catalog" ? "block" : "none";
+    }
+    function renderAdminOrders() {
+      const orders = loadOrders();
+      const sum = orders.reduce((s, o) => s + o.total, 0);
+      document.getElementById("statCount").textContent = `عدد الطلبات: ${orders.length}`;
+      document.getElementById("statSum").textContent = `مجموع الطلبات: ${sum} ريال`;
+      document.getElementById("adminOrders").innerHTML = orders.length ? orders.map(o => `
+        <div class="order-item">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#34d399">
+            <span>${o.code}</span>
+            <span>${o.total} ريال</span>
+          </div>
+          <div style="color:var(--muted);font-size:.78rem;margin-bottom:6px">${o.time}</div>
+          ${o.items.map(i => `<div style="font-size:.86rem">• ${i.n} × ${i.qty}${i.note ? " (" + i.note + ")" : ""}</div>`).join("")}
+        </div>
+      `).join("") : `<p style="color:var(--muted)">لا توجد طلبات مسجلة حالياً.</p>`;
+    }
+    function renderCatalogEditor() {
+      document.getElementById("catalogEditor").innerHTML = ITEMS.map(x => `
+        <div class="edit-row">
+          <div>
+            <strong style="font-size:.88rem">${x.n}</strong>
+            <div style="color:var(--muted);font-size:.74rem">${x.s || x.t}</div>
+          </div>
+          <input type="number" id="p_${x.id}" value="${x.p}" min="0" placeholder="السعر" />
+          <input type="number" id="q_${x.id}" value="${x.qty}" min="0" placeholder="الكمية" />
+          <div>
+            <input type="text" id="i_${x.id}" value="${x.img && !x.img.startsWith("data:") ? x.img : ""}" placeholder="رابط صورة أو ارفع ملف" />
+            <div class="img-tools">
+              <label class="file-lbl">رفع صورة<input type="file" accept="image/*" style="display:none" onchange="uploadItemImg(${x.id}, this)"></label>
+            </div>
+          </div>
+          <button class="checkout-btn" style="padding:8px 12px" onclick="saveItemEdit(${x.id})">حفظ</button>
+        </div>
+      `).join("");
+    }
+    function uploadItemImg(id, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const prod = ITEMS.find(x => x.id === id);
+        if (!prod) return;
+        prod.img = reader.result;
+        saveCatalog(ITEMS);
+        draw();
+        toast("تم تحديث صورة المنتج ✓");
+      };
+      reader.readAsDataURL(file);
+    }
+    function saveItemEdit(id) {
+      const prod = ITEMS.find(x => x.id === id);
+      if (!prod) return;
+      const pVal = Number(document.getElementById(`p_${id}`).value);
+      const qVal = Number(document.getElementById(`q_${id}`).value);
+      const iVal = document.getElementById(`i_${id}`).value.trim();
+      prod.p = Number.isFinite(pVal) && pVal >= 0 ? pVal : prod.p;
+      prod.qty = Number.isFinite(qVal) && qVal >= 0 ? Math.floor(qVal) : prod.qty;
+      if (iVal) prod.img = iVal;
+      saveCatalog(ITEMS);
+      draw();
+      toast(`تم حفظ ${prod.n} ✓`);
+    }
+    function resetCatalog() {
+      localStorage.removeItem(CATALOG_KEY);
+      ITEMS = loadCatalog();
+      draw();
+      renderCatalogEditor();
+      toast("تمت استعادة الأسعار والكميات الافتراضية");
+    }
+    function clearOrders() {
+      saveOrders([]);
+      renderAdminOrders();
+      toast("تم مسح سجل الطلبات");
+    }
+
+    function toggleCart(open) {
+      document.getElementById("drawer").classList.toggle("open", open);
+      document.getElementById("overlay").classList.toggle("open", open);
+    }
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => setTab(b.dataset.t));
+    document.querySelectorAll(".sub-tab").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".sub-tab").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); sub = b.dataset.s; draw();
+    });
+
+    draw(); renderCart();
+  </script>
+</body>
+</html>
