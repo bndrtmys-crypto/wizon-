@@ -24,8 +24,12 @@
       border-bottom: 1px solid var(--border);
       padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .wizon-logo {
+      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35), 0 8px 20px rgba(29, 78, 216, 0.3);
+    }
+    .brand h1 { margin: 0; font-size: 1.28rem; letter-spacing: 0.8px; }
     .brand span { color: var(--muted); font-size: 0.88rem; }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .sync-badge {
@@ -82,9 +86,19 @@
 <body>
   <header>
     <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
-        <rect width="40" height="40" rx="10" fill="#1d4ed8"/>
-        <path d="M9 13L14 28L20 17L26 28L31 13" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- لوقو WIZON المدمج -->
+      <svg class="wizon-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار WIZON">
+        <defs>
+          <linearGradient id="wzGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#2563eb"/>
+            <stop offset="55%" stop-color="#1d4ed8"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="16" fill="url(#wzGrad)"/>
+        <path d="M11 21L18.5 45L27.5 29L36.5 45L44 21" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M47 23H56L48 39H57" stroke="#60a5fa" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="52" cy="14" r="3" fill="#22c55e"/>
       </svg>
       <div>
         <h1>WIZON</h1>
@@ -189,7 +203,7 @@
     const WHATSAPP = '966574336011';
     const ADMIN_PASS = 'Albaraqwe32';
 
-    // ضع رابط قاعدة بيانات Firebase Realtime Database هنا (مثال: https://YOUR-PROJECT-default-rtdb.firebaseio.com)
+    // ضع رابط قاعدة بيانات Firebase Realtime Database هنا لتفعيل المزامنة بين الأجهزة
     const FIREBASE_DB_URL = '';
 
     const STORAGE_KEYS = {
